@@ -62,18 +62,19 @@ extern "C" {
 #endif   
     static inline char CAS2(volatile int64_t* addr, volatile int64_t* oldval, volatile int64_t* newval)
     {
-        void* v1 = (void*)(oldval[0]);
-        int64_t v2 = (int64_t)(oldval[1]);
-        void* n1 = (void*)(newval[0]);
-        int64_t n2 = (int64_t)(newval[1]);
+        int64_t v1 = oldval[0];
+        int64_t v2 = oldval[1];
+        int64_t n1 = newval[0];
+        int64_t n2 = newval[1];
 
-        register bool ret;
+        bool ret;
         __asm__ __volatile__(
             "# CAS2 \n\t"
-            "lock cmpxchg16b (%1) \n\t"
-            "sete %0               \n\t"
-            :"=a" (ret)
-            : "D" (addr), "d" (v2), "a" (v1), "b" (n1), "c" (n2)
+            "lock cmpxchg16b %1 \n\t"
+            "sete %0            \n\t"
+            : "=&q" (ret), "+m" (*(volatile int64_t (*)[2])addr), "+a" (v1), "+d" (v2)
+            : "b" (n1), "c" (n2)
+            : "cc", "memory"
         );
         return ret;
     }
